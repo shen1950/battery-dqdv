@@ -1,0 +1,72 @@
+{
+  "skill": "battery-dqdv",
+  "version": "1.0.0",
+  "published_at_utc": "2026-12-17T19:01:41.507Z",
+  "skill_id": 2587,
+  "version_id": "skillver_Ynmtip3cxbJi7xUd87mQRlca",
+  "draft_revision": 1,
+  "visibility_sequence": [
+    {
+      "name": "battery-dqdv",
+      "visibility": "private"
+    },
+    {
+      "name": "battery-dqdv",
+      "visibility": "public"
+    }
+  ],
+  "scixVisible": false,
+  "certified": false,
+  "zip": {
+    "path": "_scratch/2026-12-18/battery-dqdv.zip",
+    "bytes": 51049,
+    "sha256": "79317a24133b656288b3eb8dec271c3a0bc6d5467b96b2dea7145b6b89ad041b"
+  },
+  "publish_check": {
+    "publishable": true,
+    "checksum": "6fb6689bed914c94f9e5b00a2e9153ac3bb4ed77f38dfc15db11108b04614854",
+    "fileCount": 8,
+    "totalSizeBytes": 147064,
+    "checks": [
+      {
+        "code": "draft_revision",
+        "status": "passed"
+      },
+      {
+        "code": "skill_md",
+        "status": "passed"
+      },
+      {
+        "code": "manifest",
+        "status": "passed"
+      },
+      {
+        "code": "file_integrity",
+        "status": "passed"
+      },
+      {
+        "code": "package",
+        "status": "passed"
+      }
+    ],
+    "issues": []
+  },
+  "staging_id": "9ef0eb6d-0034-4922-8aef-fb0d7cad632d",
+  "duplicate_check": {
+    "skills_list_total": 773,
+    "exact_name_hits": 0,
+    "search_battery_dqdv_results": 0,
+    "search_dQ_dV_results": 0
+  },
+  "raw_receipts": [
+    "output/bohrium/preflight.json",
+    "output/bohrium/commit.json",
+    "output/bohrium/draft-get.json",
+    "output/bohrium/publish-check.json",
+    "output/bohrium/publish.json",
+    "output/bohrium/visibility-private.json",
+    "output/bohrium/visibility-public.json",
+    "output/bohrium/detail.json",
+    "output/bohrium/versions.json"
+  ]
+}

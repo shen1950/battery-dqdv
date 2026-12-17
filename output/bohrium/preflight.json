@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "data": {
+    "conflict": null,
+    "description": "电池循环数据处理与 dQ/dV 增量容量分析 Skill：读取充放电循环 CSV（单循环/多循环长表、可自定义列名），用纯 Python 标准库计算充放电容量、库伦效率、能量效率、dQ/dV 曲线与峰位（电压、峰高、半峰宽）以及容量衰减斜率、峰位漂移等老化指标，输出 JSON/Markdown/CSV。当用户说“分析电池循环数据”“算库伦效率/能量效率”“做 dQ/dV 或增量容量（IC）分析”“找 dQ/dV 峰位”“看容量衰减和峰位漂移”“处理充放电仪导出的循环 CSV”或给出含时间/电压/电流/容量列的电池充放电循环 CSV 时使用。非触发边界：不用于 BMS 控制算法/固件开发、电化学机理或材料失效归因诊断、电池安全认证与寿命质保承诺，不处理不含循环数据的纯理论/文献问答，也不负责通用时间序列预测建模。",
+    "expiresAt": "2026-12-17T19:31:23.716Z",
+    "name": "battery-dqdv",
+    "source": "upload",
+    "stagingId": "9ef0eb6d-0034-4922-8aef-fb0d7cad632d",
+    "version": "1.0.0"
+  },
+  "notice": {
+    "billing": {
+      "balance": {
+        "amount": "0.00",
+        "currency": "CNY"
+      },
+      "sufficient": false
+    }
+  },
+  "meta": {
+    "request_id": "b495b664-e82a-41fe-ae0d-4179e4b17f43",
+    "cli_version": "3.2.0",
+    "cli_commit": "0f75930f24ecb6f4ab4f74e9759e0b37f085a6ad",
+    "cli_modified": false,
+    "command": "bohr skills preflight",
+    "duration_ms": 504,
+    "timestamp": 1797534083
+  }
+}

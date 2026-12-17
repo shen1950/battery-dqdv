@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "data": {
+    "query": "battery-dqdv",
+    "results": [],
+    "total": 0
+  },
+  "notice": {
+    "billing": {
+      "balance": {
+        "amount": "0.00",
+        "currency": "CNY"
+      },
+      "sufficient": false
+    }
+  },
+  "meta": {
+    "request_id": "aac41c4a-8baa-42dd-a1ab-594f86781d11",
+    "cli_version": "3.2.0",
+    "cli_commit": "0f75930f24ecb6f4ab4f74e9759e0b37f085a6ad",
+    "cli_modified": false,
+    "command": "bohr skills search",
+    "duration_ms": 387,
+    "timestamp": 1797534073
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "ok": true,
+  "data": {
+    "items": [
+      {
+        "baselineVersionId": null,
+        "checksum": "6fb6689bed914c94f9e5b00a2e9153ac3bb4ed77f38dfc15db11108b04614854",
+        "checksumAlgorithm": "sha256-v1",
+        "id": "skillver_Ynmtip3cxbJi7xUd87mQRlca",
+        "legacyVersionLabel": "1.0.0",
+        "publishedAt": "2026-12-17T19:01:41.507Z",
+        "releaseNotes": null,
+        "skillId": 2587,
+        "versionNumber": 1
+      }
+    ],
+    "nextBeforeVersionNumber": null,
+    "pagination": {
+      "page_size": 50,
+      "has_more": false,
+      "next_token": ""
+    },
+    "skill": {
+      "currentPublishedVersionId": "skillver_Ynmtip3cxbJi7xUd87mQRlca",
+      "description": "电池循环数据处理与 dQ/dV 增量容量分析 Skill：读取充放电循环 CSV（单循环/多循环长表、可自定义列名），用纯 Python 标准库计算充放电容量、库伦效率、能量效率、dQ/dV 曲线与峰位（电压、峰高、半峰宽）以及容量衰减斜率、峰位漂移等老化指标，输出 JSON/Markdown/CSV。当用户说“分析电池循环数据”“算库伦效率/能量效率”“做 dQ/dV 或增量容量（IC）分析”“找 dQ/dV 峰位”“看容量衰减和峰位漂移”“处理充放电仪导出的循环 CSV”或给出含时间/电压/电流/容量列的电池充放电循环 CSV 时使用。非触发边界：不用于 BMS 控制算法/固件开发、电化学机理或材料失效归因诊断、电池安全认证与寿命质保承诺，不处理不含循环数据的纯理论/文献问答，也不负责通用时间序列预测建模。",
+      "descriptionZh": null,
+      "id": 2587,
+      "name": "battery-dqdv",
+      "nameZh": null,
+      "versioningState": "ready",
+      "visibility": "public"
+    }
+  },
+  "notice": {
+    "billing": {
+      "balance": {
+        "amount": "0.00",
+        "currency": "CNY"
+      },
+      "sufficient": false
+    }
+  },
+  "meta": {
+    "request_id": "e67497b8-4001-4400-bc8f-5360e6645fff",
+    "cli_version": "3.2.0",
+    "cli_commit": "0f75930f24ecb6f4ab4f74e9759e0b37f085a6ad",
+    "cli_modified": false,
+    "command": "bohr skills versions list",
+    "duration_ms": 245,
+    "timestamp": 1797534109
+  }
+}

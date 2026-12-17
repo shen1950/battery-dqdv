@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "data": {
+    "draftRevision": 1,
+    "id": 2587,
+    "name": "battery-dqdv",
+    "status": "drafted"
+  },
+  "notice": {
+    "billing": {
+      "balance": {
+        "amount": "0.00",
+        "currency": "CNY"
+      },
+      "sufficient": false
+    }
+  },
+  "meta": {
+    "request_id": "b26d888e-c306-41c4-b031-914df52d10bd",
+    "cli_version": "3.2.0",
+    "cli_commit": "0f75930f24ecb6f4ab4f74e9759e0b37f085a6ad",
+    "cli_modified": false,
+    "command": "bohr skills commit",
+    "duration_ms": 1062,
+    "timestamp": 1797534088
+  }
+}

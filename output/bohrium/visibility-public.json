@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "data": {
+    "name": "battery-dqdv",
+    "visibility": "public"
+  },
+  "notice": {
+    "billing": {
+      "balance": {
+        "amount": "0.00",
+        "currency": "CNY"
+      },
+      "sufficient": false
+    }
+  },
+  "meta": {
+    "request_id": "815cc39e-9776-489b-bc87-73dfc0a5f7c9",
+    "cli_version": "3.2.0",
+    "cli_commit": "0f75930f24ecb6f4ab4f74e9759e0b37f085a6ad",
+    "cli_modified": false,
+    "command": "bohr skills visibility",
+    "duration_ms": 288,
+    "timestamp": 1797534103
+  }
+}
