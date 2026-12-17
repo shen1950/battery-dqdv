@@ -1,0 +1,9 @@
+{
+  "ts": "2026-12-18T03:03:09",
+  "root_stray": [],
+  "archive": [],
+  "review": [
+    "_scratch/2026-12-18/cloud-stage/battery-dqdv/scripts/battery_dqdv.py",
+    "_scratch/2026-12-18/cloud-stage/battery-dqdv/tests/test_battery_dqdv.py"
+  ]
+}
