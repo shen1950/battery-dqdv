@@ -590,5 +590,59 @@ class TestOutputsAndExitCodes(unittest.TestCase):
         self.assertEqual(json.loads(proc.stdout)["schema"], "battery-dqdv.result.v1")
 
 
+class TestSpecificCapacity(unittest.TestCase):
+    """--active-mass-g：克容量（mAh/g）与比能量（Wh/kg）。"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.csv = self.dir / "basic.csv"
+        write_csv(self.csv, ["time_s", "voltage_v", "current_a"], make_basic_rows())
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_specific_capacity_and_energy(self):
+        proc = run_cli([self.csv, "--json", "--active-mass-g", "0.01"])
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        data = json.loads(proc.stdout)
+        c = data["cycles"][0]
+        sp = c["specific"]
+        # Q_chg=1.0 Ah, Q_dis=0.9 Ah, E_chg=3.6 Wh, E_dis=3.24 Wh；质量 0.01 g
+        self.assertAlmostEqual(sp["charge_capacity_mah_per_g"], 100000.0, places=1)
+        self.assertAlmostEqual(sp["discharge_capacity_mah_per_g"], 90000.0, places=1)
+        self.assertAlmostEqual(sp["charge_energy_wh_per_kg"], 360000.0, places=1)
+        self.assertAlmostEqual(sp["discharge_energy_wh_per_kg"], 324000.0, places=1)
+        self.assertEqual(data["inputs"]["options"]["active_mass_g"], 0.01)
+        self.assertEqual(data["units"]["specific_capacity"], "mAh/g")
+        cap = data["aging_summary"]["capacity"]
+        self.assertAlmostEqual(cap["specific_discharge_capacity_series_mah_per_g"][0], 90000.0, places=1)
+        joined = " ".join(data["not_evaluated"])
+        self.assertNotIn("active-mass-g", joined)
+
+    def test_specific_markdown_and_human_summary(self):
+        out_md = self.dir / "o.md"
+        proc = run_cli([self.csv, "--active-mass-g", "0.01", "--out-md", out_md, "--quiet"])
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        md = out_md.read_text(encoding="utf-8")
+        self.assertIn("克容量与比能量", md)
+        self.assertIn("mAh/g", md)
+        proc2 = run_cli([self.csv, "--active-mass-g", "0.01"])
+        self.assertIn("比容量", proc2.stdout)
+
+    def test_without_mass_reports_not_evaluated(self):
+        proc = run_cli([self.csv, "--json"])
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        data = json.loads(proc.stdout)
+        self.assertIsNone(data["cycles"][0]["specific"])
+        self.assertIn("active-mass-g", " ".join(data["not_evaluated"]))
+
+    def test_invalid_mass_rejected(self):
+        for bad in ("0", "-1", "nan"):
+            proc = run_cli([self.csv, "--active-mass-g", bad, "--json"])
+            self.assertEqual(proc.returncode, 2, (bad, proc.stdout, proc.stderr))
+            self.assertIn("--active-mass-g", proc.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -2,7 +2,7 @@
   "schema": "battery-dqdv.result.v1",
   "tool": {
     "name": "battery-dqdv",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "inputs": {
     "files": [
@@ -43,7 +43,8 @@
       "peak_min_prominence": null,
       "peak_min_distance_v": 0.0,
       "match_tolerance_v": 0.05,
-      "curve": "embed"
+      "curve": "embed",
+      "active_mass_g": null
     }
   },
   "units": {
@@ -61,7 +62,10 @@
     "capacity_slope_pct": "%/cycle",
     "peak_slope": "V/cycle",
     "peak_height_slope": "(Ah/V)/cycle",
-    "capacity_retention": "%"
+    "capacity_retention": "%",
+    "specific_capacity": "mAh/g",
+    "specific_energy": "Wh/kg",
+    "specific_capacity_slope": "(mAh/g)/cycle"
   },
   "cycles": [
     {
@@ -69,6 +73,7 @@
       "source": "example_cycle.csv",
       "cycle": "1",
       "order_index": 0,
+      "specific": null,
       "charge": {
         "capacity_ah": 1.554491,
         "energy_wh": 5.596167,
@@ -1576,6 +1581,7 @@
       "source": "example_cycle.csv",
       "cycle": "2",
       "order_index": 1,
+      "specific": null,
       "charge": {
         "capacity_ah": 1.530491,
         "energy_wh": 5.502677,
@@ -3218,7 +3224,8 @@
     "峰位跟踪以首个有峰的循环为参考峰，在后续循环中按最近电压且不超过 --match-tolerance-v 匹配。"
   ],
   "not_evaluated": [
-    "未评估温度修正、内阻/自放电、SOC 窗口、倍率影响与电化学机理归属；dQ/dV 仅为增量容量辅助特征分析，不替代电化学诊断。"
+    "未评估温度修正、内阻/自放电、SOC 窗口、倍率影响与电化学机理归属；dQ/dV 仅为增量容量辅助特征分析，不替代电化学诊断。",
+    "未提供 --active-mass-g：未计算克容量（mAh/g）与比能量（Wh/kg）。"
   ],
   "disclaimer": "本结果由确定性的增量容量（dQ/dV）数值方法生成，仅用于数据整理、趋势对比与峰位初筛；峰位与老化指标受材料体系、测试条件、平滑与分箱参数影响，不构成电化学机理诊断或寿命承诺。"
 }

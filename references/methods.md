@@ -43,6 +43,19 @@ E_seg = | Σ 0.5 × (V[k-1]·I_chg[k-1] + V[k]·I_chg[k]) × Δt / 3600 |   (Wh)
 - `CE = Q_dis / Q_chg`，仅当两者均 > 0 时给出，否则为 `null`。
 - `EE = E_dis / E_chg`，仅当两者均存在且 `E_chg > 0` 时给出，否则为 `null`；无电流列时 JSON `not_evaluated` 会注明“未计算能量与能量效率”。
 
+### 3.1 克容量与比能量（可选 `--active-mass-g`）
+
+给出活性物质质量 `m`（g，> 0）时，对每个循环按分支输出：
+
+```
+specific_capacity (mAh/g) = Q_branch (Ah) × 1000 / m (g)
+specific_energy   (Wh/kg) = E_branch (Wh) × 1000 / m (g)
+```
+
+- 写入 `cycles[i].specific`（`active_mass_g`、充/放电 `*_capacity_mah_per_g`、充/放电 `*_energy_wh_per_kg`）；无电流列时能量项为 `null`；分支容量为 0/缺失时对应比容量为 `null`。
+- `aging_summary.capacity` 另给出 `specific_discharge_capacity_series_mah_per_g` 与 `specific_discharge_capacity_slope_mah_per_g_per_cycle`（按同一循环顺序做 OLS）；`active_mass_g` 记录所用质量。
+- 质量口径（活性物质仅含正/负极材料、不含集流体/隔膜/电解液、涂覆单面还是双面、扣电还是软包）由使用者按实验记录给定；脚本不做任何推断或换算。
+
 ## 4. dQ/dV（增量容量）算法口径
 
 对每个连续分支段的点列 `(V, q)`（`q` 为带符号累计电荷：充电递增、放电递减）执行：

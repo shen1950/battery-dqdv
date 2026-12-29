@@ -1,6 +1,6 @@
 # 电池循环 dQ/dV 分析报告
 
-- 工具：battery-dqdv 1.0.0（schema `battery-dqdv.result.v1`）
+- 工具：battery-dqdv 1.1.0（schema `battery-dqdv.result.v1`）
 - 输入文件：example_cycle.csv
 - 识别列：time=time_s, voltage=voltage_v, current=current_a, cycle=cycle, capacity=—, mode=mode
 - 参数：smooth_window=5，dv=0.01，peak_min_height=0.0，peak_min_prominence=auto，positive=charge，time_unit=s，capacity_source=auto
@@ -47,5 +47,6 @@
 - 循环顺序按输入文件顺序、文件内循环号数值升序编号；老化斜率按该顺序序号做普通最小二乘线性回归。
 - 峰位跟踪以首个有峰的循环为参考峰，在后续循环中按最近电压且不超过 --match-tolerance-v 匹配。
 - 未评估温度修正、内阻/自放电、SOC 窗口、倍率影响与电化学机理归属；dQ/dV 仅为增量容量辅助特征分析，不替代电化学诊断。
+- 未提供 --active-mass-g：未计算克容量（mAh/g）与比能量（Wh/kg）。
 
 > 免责声明：本结果由确定性的增量容量（dQ/dV）数值方法生成，仅用于数据整理、趋势对比与峰位初筛；峰位与老化指标受材料体系、测试条件、平滑与分箱参数影响，不构成电化学机理诊断或寿命承诺。

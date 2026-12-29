@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 TOOL_NAME = "battery-dqdv"
-TOOL_VERSION = "1.0.0"
+TOOL_VERSION = "1.1.0"
 SCHEMA = "battery-dqdv.result.v1"
 
 EXIT_OK = 0
@@ -762,11 +762,22 @@ def analyze(opts):
             cwarn.append("缺少有效放电分支（或放电容量为 0）")
 
         cid = f"{fname}#{label}"
+        active_mass_g = opts.get("active_mass_g")
+        specific = None
+        if active_mass_g is not None:
+            specific = {
+                "active_mass_g": _r(active_mass_g, 6),
+                "charge_capacity_mah_per_g": _r(qc * 1000.0 / active_mass_g) if qc > 0 else None,
+                "discharge_capacity_mah_per_g": _r(qd * 1000.0 / active_mass_g) if qd > 0 else None,
+                "charge_energy_wh_per_kg": _r(ec * 1000.0 / active_mass_g) if ec is not None else None,
+                "discharge_energy_wh_per_kg": _r(ed * 1000.0 / active_mass_g) if ed is not None else None,
+            }
         cycle_results.append({
             "id": cid,
             "source": fname,
             "cycle": label,
             "order_index": order_index,
+            "specific": specific,
             "charge": {
                 "capacity_ah": _r(qc),
                 "energy_wh": _r(ec),
@@ -884,6 +895,17 @@ def analyze(opts):
         },
         "peak_drift": peak_drift,
     }
+    if opts.get("active_mass_g") is not None:
+        mass = float(opts["active_mass_g"])
+        spec_series = [
+            _r(q * 1000.0 / mass) if (q is not None and q > 0) else None
+            for q in qd_series
+        ]
+        aging["capacity"]["active_mass_g"] = _r(mass, 6)
+        aging["capacity"]["specific_discharge_capacity_series_mah_per_g"] = spec_series
+        aging["capacity"]["specific_discharge_capacity_slope_mah_per_g_per_cycle"] = _r(
+            _ols_slope(xs, spec_series)
+        )
     if len(cycle_results) < 2:
         warnings_all.append("仅 1 个循环：容量衰减斜率与峰位漂移不可评估（已置 null）")
     for br in ("charge", "discharge"):
@@ -908,6 +930,7 @@ def analyze(opts):
             "peak_min_distance_v": opts["peak_min_distance_v"],
             "match_tolerance_v": opts["match_tolerance_v"],
             "curve": opts["curve"],
+            "active_mass_g": opts.get("active_mass_g"),
         },
     }
     units = {
@@ -926,7 +949,12 @@ def analyze(opts):
         "peak_slope": "V/cycle",
         "peak_height_slope": "(Ah/V)/cycle",
         "capacity_retention": "%",
+        "specific_capacity": "mAh/g",
+        "specific_energy": "Wh/kg",
+        "specific_capacity_slope": "(mAh/g)/cycle",
     }
+    if opts.get("active_mass_g") is None:
+        not_evaluated.append("未提供 --active-mass-g：未计算克容量（mAh/g）与比能量（Wh/kg）。")
     return {
         "schema": SCHEMA,
         "tool": {"name": TOOL_NAME, "version": TOOL_VERSION},
@@ -982,6 +1010,21 @@ def render_markdown(result) -> str:
             f"{_fmt(c['discharge']['energy_wh'])} |"
         )
     lines.append("")
+    if any(c.get("specific") for c in result["cycles"]):
+        lines.append("### 克容量与比能量（按 --active-mass-g）")
+        lines.append("")
+        lines.append("| # | 循环 | 活性物质质量 (g) | 充电比容量 (mAh/g) | 放电比容量 (mAh/g) | 充电比能量 (Wh/kg) | 放电比能量 (Wh/kg) |")
+        lines.append("|---|---|---|---|---|---|---|")
+        for c in result["cycles"]:
+            sp = c.get("specific") or {}
+            lines.append(
+                f"| {c['order_index']} | {c['id']} | {_fmt(sp.get('active_mass_g'), 4)} | "
+                f"{_fmt(sp.get('charge_capacity_mah_per_g'), 3)} | "
+                f"{_fmt(sp.get('discharge_capacity_mah_per_g'), 3)} | "
+                f"{_fmt(sp.get('charge_energy_wh_per_kg'), 3)} | "
+                f"{_fmt(sp.get('discharge_energy_wh_per_kg'), 3)} |"
+            )
+        lines.append("")
     lines.append("## 二、dQ/dV 峰位")
     lines.append("")
     lines.append("| 循环 | 分支 | 峰位 V (V) | 峰高 (Ah/V) | 半峰宽 (V) | 突出度 (Ah/V) |")
@@ -1084,6 +1127,13 @@ def render_human(result) -> str:
             peaks = c["dqdv"][br]["peaks"]
             pk_txt = "; ".join(f"V={_fmt(p['v'])} V H={_fmt(p['height'])}" for p in peaks) or "无"
             lines.append(f"    {cn}峰：{pk_txt}")
+        if c.get("specific"):
+            sp = c["specific"]
+            lines.append(
+                f"    比容量：充电 {_fmt(sp['charge_capacity_mah_per_g'], 3)} mAh/g，"
+                f"放电 {_fmt(sp['discharge_capacity_mah_per_g'], 3)} mAh/g；"
+                f"比能量：放电 {_fmt(sp['discharge_energy_wh_per_kg'], 3)} Wh/kg"
+            )
     aging = result["aging_summary"]
     cap = aging["capacity"]
     lines.append(
@@ -1136,6 +1186,8 @@ def build_parser():
                    help="dQ/dV 峰最小突出度（Ah/V）；默认 auto：取该分支曲线高度范围的 2%%；显式传 0 表示不按突出度过滤")
     p.add_argument("--peak-min-distance-v", type=float, default=0.0, help="相邻峰最小电压间隔（V，默认 0 不抑制）")
     p.add_argument("--match-tolerance-v", type=float, default=0.05, help="跨循环峰位匹配电压容差（V，默认 0.05）")
+    p.add_argument("--active-mass-g", type=float, default=None,
+                   help="活性物质质量（g，正数，可选）；给出后额外输出克容量（mAh/g）与比能量（Wh/kg）")
     p.add_argument("--curve", choices=["embed", "none"], default="embed",
                    help="JSON 中是否内嵌 dQ/dV 曲线数组（embed 默认；none 仅保留峰与统计）")
     p.add_argument("--json", action="store_true", help="向 stdout 输出完整 JSON 结果（不混入人类摘要）")
@@ -1166,6 +1218,8 @@ def _validate_args(args):
         bad(f"--match-tolerance-v 必须 >= 0（当前 {args.match_tolerance_v}）")
     if args.current_deadband < 0:
         bad(f"--current-deadband 必须 >= 0（当前 {args.current_deadband}）")
+    if args.active_mass_g is not None and (not math.isfinite(args.active_mass_g) or args.active_mass_g <= 0):
+        bad(f"--active-mass-g 必须为正数（当前 {args.active_mass_g}）")
 
 
 def build_opts(args):
@@ -1190,6 +1244,7 @@ def build_opts(args):
         "peak_min_distance_v": args.peak_min_distance_v,
         "match_tolerance_v": args.match_tolerance_v,
         "curve": args.curve,
+        "active_mass_g": args.active_mass_g,
     }
 
 

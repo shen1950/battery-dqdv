@@ -77,3 +77,16 @@
 
 1. 用真实数据集（多循环、含静置与工步列）跑一遍并检查 `warnings`、负 dQ/dV 占比与峰位漂移，按需调 `--smooth-window`/`--dv`/`--peak-min-prominence`。
 2. 若需要把结果接入预览小组件，可直接消费 `battery-dqdv.result.v1` 的 `cycles[].dqdv.*.peaks` 与 `curve`（`--curve embed`）或 `aging_summary`。
+
+## 2026-12-29 优化迭代（v1.1.0）
+
+### 新增：`--active-mass-g` 克容量与比能量
+
+- 参数：`--active-mass-g <g>`（活性物质质量，正数；非正/非有限返回退出码 2）。
+- 计算：每循环输出 `cycles[i].specific`：`active_mass_g`、`charge_capacity_mah_per_g`、`discharge_capacity_mah_per_g`、`charge_energy_wh_per_kg`、`discharge_energy_wh_per_kg`（`mAh/g = Q_ah×1000/m`，`Wh/kg = E_wh×1000/m`；无电流列时能量项 `null`；无分支容量时对应比容量 `null`）；未给质量时 `specific = null` 并在 `not_evaluated` 注明“未提供 --active-mass-g”。
+- 老化扩展：给出质量时 `aging_summary.capacity` 增加 `active_mass_g`、`specific_discharge_capacity_series_mah_per_g`、`specific_discharge_capacity_slope_mah_per_g_per_cycle`。
+- 输出：`units` 增加 `specific_capacity`（mAh/g）、`specific_energy`（Wh/kg）、`specific_capacity_slope`（(mAh/g)/cycle）；Markdown 报告在给出质量时新增“克容量与比能量”表；终端摘要增加比容量/比能量行；schema 仍为 `battery-dqdv.result.v1`（仅新增可选字段，向后兼容）。
+- 口径与文档：`references/methods.md` 新增 3.1 节（公式与质量口径由使用者给出，不推断集流体/隔膜/涂覆面）；`references/input_format.md` 参数表、JSON 契约示例与字段说明更新；`README.md` 功能/参数表/JSON 契约/测试数更新；`SKILL.md` description 增加“算克容量/比容量/比能量”触发词与参数/口径/限制更新。
+- 测试：新增 4 项（`TestSpecificCapacity`：换算值、Markdown/摘要、未给质量时 `not_evaluated`、非法质量退出码 2）；总数 33 → **37**，`py -3 -B -m unittest discover -s tests -p "test_*.py"` 全部通过（约 10.5 s）。
+- 示例输出已按 1.1.0 重新生成：`output/example_result.json` / `.md` / `example_curve.csv`。
+- 未验证/边界：仅合成数据验证换算；活性物质质量口径（单/双面、扣电/软包）需按实验记录；云端版本仍为 v1.0.0（本次未重新发布）。

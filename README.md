@@ -1,6 +1,6 @@
 # battery-dqdv
 
-电池循环数据处理与 dQ/dV（增量容量）分析 Skill：输入充放电循环 CSV，输出容量、库伦效率、能量效率、dQ/dV 曲线与峰位、多循环容量衰减与峰位漂移等老化指标。**纯 Python 3 标准库**，无第三方依赖，可作为 CLI 使用，也可作为玻尔（Bohrium）Skill 安装给 Agent 调用。
+电池循环数据处理与 dQ/dV（增量容量）分析 Skill：输入充放电循环 CSV，输出容量、库伦效率、能量效率、dQ/dV 曲线与峰位、多循环容量衰减与峰位漂移等老化指标，可选按活性物质质量换算克容量（mAh/g）与比能量（Wh/kg）。**纯 Python 3 标准库**，无第三方依赖，可作为 CLI 使用，也可作为玻尔（Bohrium）Skill 安装给 Agent 调用。
 
 > 定位：确定性的数值整理与增量容量辅助分析，**不替代电化学诊断、寿命评估、BMS 标定或安全认证**。
 
@@ -16,6 +16,7 @@
   - 峰位检测：峰位电压、峰高、突出度、半峰宽（可选/可空）；支持 `--peak-min-height`、`--peak-min-prominence`（默认 auto=高度范围 2%）、`--peak-min-distance-v`；
   - 输出曲线数组（JSON）与长表 CSV。
 - 老化指标：多循环容量衰减斜率（Ah/cycle、%/cycle）、容量保持率、库伦效率斜率；主峰峰位/峰高漂移与参考峰跟踪（`--match-tolerance-v`，默认 0.05 V）。
+- 克容量与比能量（可选）：给出 `--active-mass-g` 后，按 `mAh/g = Q_ah × 1000 / m`、`Wh/kg = E_wh × 1000 / m` 输出每循环充/放电比容量与比能量，并在 `aging_summary.capacity` 增加比容量序列与斜率；未给出时不计算并在 `not_evaluated` 说明。
 - 输出：中文终端摘要、稳定 JSON（`schema: battery-dqdv.result.v1`）、中文 Markdown 报告、曲线 CSV；中文错误提示与明确退出码。
 
 ## 安装与运行
@@ -69,6 +70,7 @@ py -3 -B -m unittest discover -s tests -p "test_*.py" -v
 | `--peak-min-prominence` | `auto` | 峰最小突出度（Ah/V）；`auto`=该分支高度范围的 2%；显式 `0` 关闭过滤 |
 | `--peak-min-distance-v` | `0.0` | 相邻峰最小电压间隔（V） |
 | `--match-tolerance-v` | `0.05` | 跨循环峰位匹配容差（V） |
+| `--active-mass-g` | — | 活性物质质量（g，正数）；给出后输出克容量（mAh/g）与比能量（Wh/kg） |
 | `--curve {embed,none}` | `embed` | JSON 是否内嵌曲线数组 |
 | `--json` | 关 | stdout 只输出 JSON |
 | `--out-json` / `--out-md` / `--out-csv PATH` | — | 写 JSON / Markdown / 曲线 CSV 文件 |
@@ -81,7 +83,7 @@ py -3 -B -m unittest discover -s tests -p "test_*.py" -v
 
 顶层：`schema`、`tool`、`inputs`（`files`、`columns`、`options`）、`units`、`cycles[]`、`aging_summary`、`warnings`、`assumptions`、`not_evaluated`、`disclaimer`。
 
-- `cycles[i]`：`id`、`source`、`cycle`、`order_index`、`charge`、`discharge`、`coulombic_efficiency`、`energy_efficiency`、`dqdv`（`charge`/`discharge` 各含 `status`、`peaks[]`、`curve[]`、`stats`）、`warnings`。
+- `cycles[i]`：`id`、`source`、`cycle`、`order_index`、`specific`（未给 `--active-mass-g` 时为 `null`）、`charge`、`discharge`、`coulombic_efficiency`、`energy_efficiency`、`dqdv`（`charge`/`discharge` 各含 `status`、`peaks[]`、`curve[]`、`stats`）、`warnings`。
 - `aging_summary`：`cycle_count`、`cycle_ids`、`capacity`（各指标序列、斜率、保持率）、`peak_drift.<branch>.dominant/tracks`。
 - 浮点数统一 6 位小数；不可计算为 `null`；JSON 不含 `NaN`/`Infinity`。
 
@@ -99,7 +101,7 @@ battery-dqdv/
 │   ├── input_format.md           # CSV 约定、自动列名、参数、退出码、JSON 契约
 │   ├── tuning.md                 # 参数调优与误报风险
 │   └── example_cycle.csv         # 2 循环合成示例输入
-├── tests/test_battery_dqdv.py    # 33 项 unittest
+├── tests/test_battery_dqdv.py    # 37 项 unittest
 └── output/                       # 示例输出（example_result.json/md、example_curve.csv）
 ```
 

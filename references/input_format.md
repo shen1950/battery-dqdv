@@ -65,6 +65,7 @@ py -3 scripts/battery_dqdv.py <csv> [<csv> ...] [选项]
 | `--peak-min-prominence` | `auto` | 峰最小突出度（Ah/V）；`auto`=该分支高度范围的 2%；显式 `0` 关闭过滤 |
 | `--peak-min-distance-v` | `0.0` | 相邻峰最小电压间隔（V）；0=不抑制 |
 | `--match-tolerance-v` | `0.05` | 跨循环峰位匹配容差（V） |
+| `--active-mass-g` | — | 活性物质质量（g，正数，可选）；给出后输出克容量（mAh/g）与比能量（Wh/kg） |
 | `--curve {embed,none}` | `embed` | JSON 是否内嵌 dQ/dV 曲线数组 |
 | `--json` | 关 | 向 stdout 输出完整 JSON（不混入人类摘要） |
 | `--out-json PATH` | — | 写 JSON 文件 |
@@ -87,7 +88,7 @@ py -3 scripts/battery_dqdv.py <csv> [<csv> ...] [选项]
 ```json
 {
   "schema": "battery-dqdv.result.v1",
-  "tool": {"name": "battery-dqdv", "version": "1.0.0"},
+  "tool": {"name": "battery-dqdv", "version": "1.1.0"},
   "inputs": {
     "files": [
       {"file": "a.csv", "columns": {"time": "time_s", "voltage": "voltage_v", "current": "current_a",
@@ -100,16 +101,21 @@ py -3 scripts/battery_dqdv.py <csv> [<csv> ...] [选项]
     "options": {"time_unit": "s", "capacity_unit": "auto", "capacity_source": "auto",
                 "positive": "charge", "current_deadband_a": 1e-06, "smooth_window": 5,
                 "dv": 0.01, "peak_min_height": 0.0, "peak_min_prominence": null,
-                "peak_min_distance_v": 0.0, "match_tolerance_v": 0.05, "curve": "embed"}
+                "peak_min_distance_v": 0.0, "match_tolerance_v": 0.05, "curve": "embed",
+                "active_mass_g": null}
   },
   "units": {"time": "s", "voltage": "V", "current": "A", "capacity": "Ah", "energy": "Wh",
             "efficiency": "1", "dqdv": "Ah/V", "peak_height": "Ah/V", "prominence": "Ah/V",
             "fwhm": "V", "capacity_slope": "Ah/cycle", "capacity_slope_pct": "%/cycle",
             "peak_slope": "V/cycle", "peak_height_slope": "(Ah/V)/cycle",
-            "capacity_retention": "%"},
+            "capacity_retention": "%", "specific_capacity": "mAh/g",
+            "specific_energy": "Wh/kg", "specific_capacity_slope": "(mAh/g)/cycle"},
   "cycles": [
     {
       "id": "a.csv#1", "source": "a.csv", "cycle": "1", "order_index": 0,
+      "specific": {"active_mass_g": 0.01, "charge_capacity_mah_per_g": 100000.0,
+                   "discharge_capacity_mah_per_g": 90000.0,
+                   "charge_energy_wh_per_kg": 360000.0, "discharge_energy_wh_per_kg": 324000.0},
       "charge": {"capacity_ah": 1.0, "energy_wh": 3.6, "n_points": 61, "n_runs": 1,
                  "voltage_min": 3.0, "voltage_max": 4.2},
       "discharge": {"capacity_ah": 0.9, "energy_wh": 3.24, "n_points": 61, "n_runs": 1,
@@ -173,6 +179,7 @@ py -3 scripts/battery_dqdv.py <csv> [<csv> ...] [选项]
 - `aging_summary.capacity` 各序列按 `cycles` 顺序与 `cycles` 一一对应（不可计算的效率为 `null`）。
 - `peak_drift.<branch>.dominant.points` 只列出检出峰的循环；`tracks` 只列出匹配到 ≥2 个循环的参考峰。
 - `warnings` 是文件级/全局告警；每个循环的告警在 `cycles[i].warnings`。
+- `specific`：仅当给出 `--active-mass-g` 时为对象，否则为 `null`；字段为 `active_mass_g`（g）、`charge_capacity_mah_per_g`、`discharge_capacity_mah_per_g`、`charge_energy_wh_per_kg`、`discharge_energy_wh_per_kg`（无电流列时能量相关字段为 `null`）。此时 `aging_summary.capacity` 另含 `active_mass_g`、`specific_discharge_capacity_series_mah_per_g` 与 `specific_discharge_capacity_slope_mah_per_g_per_cycle`。
 
 ## 8. 曲线 CSV（`--out-csv`）
 
